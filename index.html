@@ -219,11 +219,15 @@ const CATEGORIES = [
   { key:"movie",   icon:"🎬", label:"映画" },
   { key:"drama",   icon:"📺", label:"テレビ・ドラマ" },
   { key:"anime",   icon:"✏️", label:"アニメ・マンガ" },
+  { key:"book",    icon:"📚", label:"本・ベストセラー" },
   { key:"game",    icon:"🎮", label:"ゲーム・おもちゃ" },
+  { key:"cm",      icon:"📣", label:"CM・広告" },
   { key:"word",    icon:"💬", label:"流行語" },
   { key:"goods",   icon:"🛍", label:"ヒット商品" },
   { key:"fashion", icon:"👗", label:"ファッション" },
   { key:"food",    icon:"🍜", label:"食べもの" },
+  { key:"sports",  icon:"🏆", label:"スポーツ" },
+  { key:"price",   icon:"💴", label:"モノの値段", wide:true, flat:true },
   { key:"news",    icon:"📰", label:"できごと", wide:true },
 ];
 
@@ -287,13 +291,19 @@ function render(y){
   grid.innerHTML = CATEGORIES.map((cat, i) => {
     const items = d[cat.key];
     if (!items || !items.length) return "";
-    // 配列の先頭を「その年の代表」として大きく見せ、残りをリストにする
-    const [top, ...rest] = items;
-    const restHtml = rest.length ? `<ul>${rest.map(t => `<li>${t}</li>`).join("")}</ul>` : "";
+    let body;
+    if (cat.flat) {
+      // 値段のように「どれが代表」と決められない項目は、全部を対等にリスト表示する
+      body = `<ul>${items.map(t => `<li>${t}</li>`).join("")}</ul>`;
+    } else {
+      // 配列の先頭を「その年の代表」として大きく見せ、残りをリストにする
+      const [top, ...rest] = items;
+      body = `<div class="top">${top}</div>` +
+             (rest.length ? `<ul>${rest.map(t => `<li>${t}</li>`).join("")}</ul>` : "");
+    }
     return `<section class="card${cat.wide ? " wide" : ""}" style="animation-delay:${i*28}ms">
         <h2><i>${cat.icon}</i>${cat.label}</h2>
-        <div class="top">${top}</div>
-        ${restHtml}
+        ${body}
       </section>`;
   }).join("");
 }
