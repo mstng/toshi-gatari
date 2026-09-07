@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<!--
+  トシガタリ — 1年ぶんの流行を1枚のカードで振り返るサイト。
+  年を選ぶと、その年の音楽・映画・ドラマ…出来事までを横断して表示する。
+  データは data/*.js に年代ごとに分割して置いてある（window.NENDAI に集約される）。
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>トシガタリ｜あの年、なにが流行ってた？</title>
+<meta name="description" content="1950年から2026年まで。1年ぶんの流行を音楽・映画・ドラマ・流行語・出来事まで横断して1枚のカードで振り返る年表サイト。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+/* ===== デザイントークン =====
+   年代ごとに色が変わる仕組みにしてある（--accent を JS が書き換える）。
+   50年代=セピア、80年代=ネオン、2020年代=クールブルー、のように「時代の色」を出すため。 */
+:root{
+  --bg:#0d0d10;
+  --bg-card:#17171c;
+  --bg-card-2:#1f1f26;
+  --line:#2c2c35;
+  --text:#eceef2;
+  --text-dim:#9297a5;
+  --accent:#e8b44a;        /* JSが年代ごとに差し替える */
+  --accent-soft:rgba(232,180,74,.13);
+  --radius:14px;
+  --maxw:1120px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Zen Kaku Gothic New",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+/* 背景にうっすら走査線を敷いて「昔のテレビ」感を出す */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.014) 0 1px,transparent 1px 3px);
+}
+.wrap{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:0 16px 80px}
+
+/* ===== ヘッダー ===== */
+header{padding:28px 0 8px;text-align:center}
+.logo{
+  font-size:20px;font-weight:900;letter-spacing:.22em;
+  color:var(--accent);transition:color .5s;
+}
+.logo small{display:block;font-size:11px;letter-spacing:.1em;color:var(--text-dim);font-weight:400;margin-top:6px}
+
+/* ===== 年ナビゲーション ===== */
+.yearnav{
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  margin:18px 0 6px;
+}
+.navbtn{
+  width:46px;height:46px;flex:none;border-radius:50%;
+  border:1px solid var(--line);background:var(--bg-card);color:var(--text);
+  font-size:20px;cursor:pointer;transition:.2s;display:grid;place-items:center;
+}
+.navbtn:hover:not(:disabled){background:var(--accent);color:#111;border-color:var(--accent)}
+.navbtn:disabled{opacity:.25;cursor:default}
+.yearbox{text-align:center;min-width:230px}
+.year{
+  font-family:"Bebas Neue",sans-serif;
+  font-size:clamp(60px,15vw,104px);line-height:.9;letter-spacing:.02em;
+  color:var(--accent);transition:color .5s;
+}
+.year span{font-size:.34em;letter-spacing:.1em;margin-left:6px;vertical-align:.42em}
+.era{font-size:13px;color:var(--text-dim);letter-spacing:.14em;margin-top:4px}
+.age{
+  display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:700;
+  transition:.5s;
+}
+.age.hidden{display:none}
+
+/* ===== 年スライダー ===== */
+.slider{margin:16px auto 4px;max-width:640px;padding:0 6px}
+input[type=range]{
+  width:100%;height:26px;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none;
+}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--accent);margin-top:-8.5px;border:3px solid var(--bg);
+  box-shadow:0 0 0 1px var(--accent);transition:background .5s,box-shadow .5s;
+}
+input[type=range]::-moz-range-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-thumb{
+  width:14px;height:14px;border-radius:50%;background:var(--accent);
+  border:3px solid var(--bg);box-shadow:0 0 0 1px var(--accent);
+}
+.ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-dim);letter-spacing:.06em;margin-top:-2px}
+
+/* ===== カードグリッド ===== */
+.grid{
+  display:grid;gap:12px;margin-top:26px;
+  grid-template-columns:repeat(auto-fill,minmax(268px,1fr));
+}
+.card{
+  background:var(--bg-card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 17px 15px;position:relative;overflow:hidden;
+  animation:pop .45s cubic-bezier(.2,.9,.3,1) backwards;
+}
+/* カード上端に細いアクセントラインを引いて、年代の色を効かせる */
+.card::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),transparent 75%);
+  opacity:.75;transition:background .5s;
+}
+@keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card h2{
+  font-size:11.5px;letter-spacing:.16em;color:var(--text-dim);font-weight:700;
+  display:flex;align-items:center;gap:7px;margin-bottom:11px;
+}
+.card h2 i{font-style:normal;font-size:15px;filter:grayscale(.15)}
+.top{
+  font-size:17.5px;font-weight:700;line-height:1.45;margin-bottom:9px;
+  letter-spacing:.01em;
+}
+.top b{color:var(--accent);font-weight:700;transition:color .5s}
+ul{list-style:none}
+li{
+  font-size:13.5px;color:var(--text-dim);padding-left:13px;position:relative;
+  line-height:1.75;
+}
+li::before{content:"";position:absolute;left:2px;top:.72em;width:4px;height:1px;background:var(--text-dim);opacity:.7}
+.card.wide{grid-column:1/-1}
+.card.wide ul{columns:2;column-gap:26px}
+@media(max-width:560px){.card.wide ul{columns:1}}
+
+/* データ未整備の年に出す案内 */
+.empty{
+  text-align:center;padding:56px 20px;color:var(--text-dim);
+  border:1px dashed var(--line);border-radius:var(--radius);margin-top:26px;
+}
+.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:8px}
+
+/* ===== ツールバー（生まれ年設定など） ===== */
+.tools{
+  display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-top:22px;font-size:13px;color:var(--text-dim);
+}
+.tools input{
+  width:78px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);
+  background:var(--bg-card);color:var(--text);font-size:13px;font-family:inherit;text-align:center;
+}
+.tools button{
+  padding:6px 14px;border-radius:8px;border:1px solid var(--line);
+  background:var(--bg-card);color:var(--text);font-size:13px;font-family:inherit;cursor:pointer;transition:.2s;
+}
+.tools button:hover{border-color:var(--accent);color:var(--accent)}
+
+footer{
+  margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--text-dim);line-height:1.9;text-align:center;
+}
+footer a{color:var(--text-dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">トシガタリ<small>あの年、なにが流行ってた？</small></div>
+  </header>
+
+  <div class="yearnav">
+    <button class="navbtn" id="prev" aria-label="前の年へ">‹</button>
+    <div class="yearbox">
+      <div class="year" id="year">1998<span>年</span></div>
+      <div class="era" id="era">平成10年</div>
+      <div class="age hidden" id="age"></div>
+    </div>
+    <button class="navbtn" id="next" aria-label="次の年へ">›</button>
+  </div>
+
+  <div class="slider">
+    <input type="range" id="range" min="1950" max="2026" step="1" value="1998" aria-label="年を選ぶ">
+    <div class="ticks"><span>1950</span><span>1970</span><span>1990</span><span>2010</span><span>2026</span></div>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <div class="tools">
+    <label>生まれ年 <input type="number" id="birth" min="1900" max="2026" placeholder="1983"></label>
+    <button id="jump">その年へ飛ぶ</button>
+    <button id="random">ランダムな年</button>
+  </div>
+
+  <footer>
+    掲載しているのは各年の代表的なヒット・出来事です。オリコン年間ランキング、日本映画製作者連盟の興行収入、<br>
+    「現代用語の基礎知識」選 ユーキャン新語・流行語大賞、日経トレンディ ヒット商品番付などの公開情報をもとに構成しています。<br>
+    <span id="cov"></span>
+  </footer>
+
+</div>
+
+<!-- 年代ごとにデータを分割して読み込む（1ファイルが巨大化しないように） -->
+<script src="data/y1950.js"></script>
+<script src="data/y1960.js"></script>
+<script src="data/y1970.js"></script>
+<script src="data/y1980.js"></script>
+<script src="data/y1990.js"></script>
+<script src="data/y2000.js"></script>
+<script src="data/y2010.js"></script>
+<script src="data/y2020.js"></script>
+<script>
+/* ===== 表示するカテゴリの定義 =====
+   キーはデータ側のキーと対応。順番がそのまま画面の並び順になる。 */
+const CATEGORIES = [
+  { key:"music",   icon:"🎵", label:"音楽" },
+  { key:"movie",   icon:"🎬", label:"映画" },
+  { key:"drama",   icon:"📺", label:"テレビ・ドラマ" },
+  { key:"anime",   icon:"✏️", label:"アニメ・マンガ" },
+  { key:"game",    icon:"🎮", label:"ゲーム・おもちゃ" },
+  { key:"word",    icon:"💬", label:"流行語" },
+  { key:"goods",   icon:"🛍", label:"ヒット商品" },
+  { key:"fashion", icon:"👗", label:"ファッション" },
+  { key:"food",    icon:"🍜", label:"食べもの" },
+  { key:"news",    icon:"📰", label:"できごと", wide:true },
+];
+
+/* 年代ごとのアクセントカラー。「その時代の色」を1色で表現する。
+   50-60年代=セピア、70年代=オレンジ、80年代=ショッキングピンク、
+   90年代=ライムグリーン、00年代=水色、10年代=紫、20年代=青。 */
+const ERA_COLORS = {
+  1950:"#c9a227", 1960:"#d98032", 1970:"#e2622f",
+  1980:"#ff4d94", 1990:"#8fd14f", 2000:"#4fc3d9",
+  2010:"#9b7ce8", 2020:"#4d8dff",
+};
+
+const MIN_YEAR = 1950, MAX_YEAR = 2026;
+const DATA = window.NENDAI || {};
+
+/* 西暦から和暦（元号）を返す。年の途中で改元した年は両方を併記する。 */
+function toWareki(y){
+  if (y >= 2020) return `令和${y-2018}年`;
+  if (y === 2019) return "平成31年 / 令和元年";
+  if (y >= 1990) return `平成${y-1988}年`;
+  if (y === 1989) return "昭和64年 / 平成元年";
+  return `昭和${y-1925}年`;
+}
+
+/* 「1998年」→ 1990 のように、その年が属する年代の先頭を返す */
+function eraOf(y){ return Math.floor(y/10)*10; }
+
+let current = 1998;
+
+function render(y){
+  current = y;
+  document.documentElement.style.setProperty("--accent", ERA_COLORS[eraOf(y)]);
+  document.documentElement.style.setProperty("--accent-soft", ERA_COLORS[eraOf(y)] + "22");
+
+  document.getElementById("year").innerHTML = `${y}<span>年</span>`;
+  document.getElementById("era").textContent = toWareki(y);
+  document.getElementById("range").value = y;
+  document.getElementById("prev").disabled = (y <= MIN_YEAR);
+  document.getElementById("next").disabled = (y >= MAX_YEAR);
+  location.hash = y;
+
+  // 生まれ年が入力されていれば「その年に何歳だったか」を出す
+  const birth = parseInt(document.getElementById("birth").value, 10);
+  const ageEl = document.getElementById("age");
+  if (birth && y >= birth) {
+    ageEl.textContent = (y === birth) ? "あなたが生まれた年" : `あなたは ${y - birth} 歳`;
+    ageEl.classList.remove("hidden");
+  } else {
+    ageEl.classList.add("hidden");
+  }
+
+  const grid = document.getElementById("grid");
+  const d = DATA[y];
+  if (!d) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">
+      <b>${y}年のデータはまだ準備中です</b>
+      年代ブロックごとに順次追加しています。ほかの年をお試しください。</div>`;
+    return;
+  }
+
+  grid.innerHTML = CATEGORIES.map((cat, i) => {
+    const items = d[cat.key];
+    if (!items || !items.length) return "";
+    // 配列の先頭を「その年の代表」として大きく見せ、残りをリストにする
+    const [top, ...rest] = items;
+    const restHtml = rest.length ? `<ul>${rest.map(t => `<li>${t}</li>`).join("")}</ul>` : "";
+    return `<section class="card${cat.wide ? " wide" : ""}" style="animation-delay:${i*28}ms">
+        <h2><i>${cat.icon}</i>${cat.label}</h2>
+        <div class="top">${top}</div>
+        ${restHtml}
+      </section>`;
+  }).join("");
+}
+
+/* ===== 操作まわり ===== */
+function go(y){ render(Math.min(MAX_YEAR, Math.max(MIN_YEAR, y))); }
+
+document.getElementById("prev").onclick = () => go(current - 1);
+document.getElementById("next").onclick = () => go(current + 1);
+document.getElementById("range").oninput = e => go(+e.target.value);
+document.getElementById("random").onclick = () => {
+  const years = Object.keys(DATA).map(Number);
+  go(years.length ? years[Math.floor(Math.random()*years.length)] : 1998);
+};
+document.getElementById("jump").onclick = () => {
+  const b = parseInt(document.getElementById("birth").value, 10);
+  if (b >= MIN_YEAR && b <= MAX_YEAR) go(b); else render(current);
+};
+document.getElementById("birth").oninput = () => {
+  localStorage.setItem("toshigatari.birth", document.getElementById("birth").value);
+  render(current);
+};
+// 左右キーでも年を移動できるようにする（連続で見比べたいときに効く）
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.target.type === "number") return;
+  if (e.key === "ArrowLeft")  go(current - 1);
+  if (e.key === "ArrowRight") go(current + 1);
+});
+
+/* ===== 初期表示 =====
+   URLの #1998 があればその年、なければ「今から30年前」を初期値にする。 */
+(function init(){
+  try {
+    const saved = localStorage.getItem("toshigatari.birth");
+    if (saved) document.getElementById("birth").value = saved;
+  } catch(e) { /* プライベートモード等では読めないが、動作に支障はないので無視する */ }
+
+  const filled = Object.keys(DATA).length;
+  document.getElementById("cov").textContent = `収録：${filled}年ぶん（${MIN_YEAR}–${MAX_YEAR}年を順次追加中）`;
+
+  const fromHash = parseInt(location.hash.replace("#",""), 10);
+  go(fromHash >= MIN_YEAR && fromHash <= MAX_YEAR ? fromHash : 1996);
+})();
+</script>
+</body>
+</html>
