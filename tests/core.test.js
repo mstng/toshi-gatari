@@ -46,10 +46,15 @@ test("収録外の年は出さない（2015年生まれは中学の途中から�
   assert.equal(high.years.length, 0);
 });
 
-test("問題データ：8問すべてが検査を通り、8年代すべてにある", () => {
+test("問題データ：40問すべてが検査を通り、8年代に各5問ある", () => {
   const { ok, problems } = core.validateQuestions(loadQuestions());
   assert.deepEqual(problems, []);
-  assert.equal(ok.length, 8);
+  assert.equal(ok.length, 40);
+  assert.equal(new Set(ok.map(q => q.year)).size, 40);
+  for (const decade of core.DECADES) {
+    assert.equal(ok.filter(q => q.year >= decade && q.year < decade + 10).length, 5);
+  }
+  assert.equal(core.quickPeriods(ok).length, 6);
   assert.ok(core.canAllEras(ok));
 });
 
@@ -93,11 +98,16 @@ test("端の年（1950・2026）でも4択がそろう", () => {
 });
 
 test("問題が足りないとき：年代指定は選べる期間が出ず、出題は null（途中で止まらない）", () => {
-  const questions = core.validateQuestions(loadQuestions()).ok;
-  // 8問は各年代1問なので、全期間（8年）以外は5種類の年がそろわない
-  assert.deepEqual(core.quickPeriods(questions), [[1950, 2026]]);
+  // 本番の問題数が増減しても、不足時の挙動を独立して検証する。
+  const questions = [1956, 1964, 1972, 1989].map(year => ({
+    id: "fixture-" + year,
+    year,
+    text: "検証用 " + year,
+    source: ["検証用", "https://example.invalid/"],
+  }));
+  assert.deepEqual(core.quickPeriods(questions), []);
   assert.equal(core.quizDeck(questions, { allEras: false, first: 1950, last: 1979 }), null);
-  // 1年代しか無いデータでは全年代コースも作れない
+  // すべての年代がそろわないデータでは全年代コースも作れない
   assert.equal(core.quizDeck(questions.slice(0, 3), { allEras: true }), null);
 });
 
