@@ -1,4 +1,4 @@
-/* js/core.js のテスト。実行：node --test tests/
+/* js/core.js のテスト。実行：node --test tests/core.test.js
    早生まれの境界、クイズの4択の形、問題が足りないときに止まらないこと、を固定する。 */
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -109,5 +109,23 @@ test("年代指定5問：同じ年が正解の問題は1プレイに1問だけ",
     const deck = core.quizDeck(qs, { allEras: false, first: 1990, last: 1999 }, rng);
     assert.equal(deck.length, 5);
     assert.equal(new Set(deck.map(q => q.year)).size, 5);
+  }
+});
+
+/* 年表データの形。v4 の画面は、どの年でも14分野すべてに1件以上ある前提で描くため、欠けると画面が落ちる */
+test("年表データ：1950〜2026年の77年すべてに14分野がそろい、空の項目がない", () => {
+  const sandbox = { window: {} };
+  for (const file of fs.readdirSync(path.join(__dirname, "../data")).filter(f => f.endsWith(".js"))) {
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../data", file), "utf8"), sandbox);
+  }
+  const data = sandbox.window.NENDAI;
+  const KEYS = ["music", "movie", "drama", "anime", "book", "game", "cm", "word", "goods", "fashion", "food", "sports", "price", "news"];
+  assert.equal(Object.keys(data).length, core.MAX_YEAR - core.MIN_YEAR + 1);
+  for (let y = core.MIN_YEAR; y <= core.MAX_YEAR; y++) {
+    assert.ok(data[y], `${y}年がない`);
+    for (const k of KEYS) {
+      assert.ok(Array.isArray(data[y][k]) && data[y][k].length > 0, `${y}年の ${k} が空`);
+      for (const item of data[y][k]) assert.ok(typeof item === "string" && item.trim(), `${y}年の ${k} に空の項目`);
+    }
   }
 });
