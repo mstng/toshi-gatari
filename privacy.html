@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!-- トシガタリのプライバシーポリシーと問い合わせ先。
+     記載は現在の実装（index.html・js/*.js）と配信（Vercel）に合わせている。実装を変えたらここも見直す。 -->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>プライバシーポリシー｜トシガタリ</title>
+<meta name="description" content="トシガタリ（Web版）のプライバシーポリシーとお問い合わせ先。">
+<style>
+:root{--bg:#0d0d10;--card:#17171c;--line:#2c2c35;--text:#eceef2;--dim:#9297a5;--accent:#4d8dff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.85}
+main{max-width:760px;margin:0 auto;padding:32px 16px 80px}
+a{color:var(--accent)}
+h1{font-size:22px;margin:10px 0 4px}
+h2{font-size:16px;margin:30px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+p,li{font-size:14.5px;color:var(--text)}
+ul{padding-left:1.3em;display:grid;gap:4px}
+small,.dim{color:var(--dim);font-size:13px}
+code{font-size:13px;background:var(--card);padding:1px 6px;border-radius:6px}
+.todo{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+</style>
+</head>
+<body>
+<main>
+  <a href="./">← トシガタリに戻る</a>
+  <h1>プライバシーポリシー</h1>
+  <small>トシガタリ（Web版）　／　制定日：公開時に記載</small>
+
+  <h2>1. アカウントと解析</h2>
+  <p>トシガタリは登録不要で使えます。広告、独自のアクセス解析、他のサイトをまたいだ追跡は行っていません。</p>
+
+  <h2>2. このブラウザに保存するもの</h2>
+  <p>次の2つを、お使いのブラウザの保存領域（localStorage）にだけ保存します。運営者には送信しません。</p>
+  <ul>
+    <li>生まれ年（<code>toshigatari.birth</code>）：各年に何歳だったか、学生時代がいつか、を表示するため</li>
+    <li>早生まれの設定（<code>toshigatari.early</code>）：学生時代の学年を1年ずらすため。生まれ年を変えると消えます</li>
+  </ul>
+  <p>生まれ年の入力欄を空にすると、表示に使わなくなります。保存領域ごと消すには、ブラウザの設定でこのサイトのデータを削除してください。</p>
+
+  <h2>3. 思い出カード（画像）</h2>
+  <p>画像はお使いの端末の中で作ります。運営者のサーバーには送りません。「共有する」を選んだときは、端末の共有機能に画像を渡します。送り先での扱いは、そのサービスの規定に従います。年齢は、カードに入れる設定を選んだときだけ画像に入ります（初期はオフ）。</p>
+
+  <h2>4. 外部のサービス</h2>
+  <ul>
+    <li><b>配信</b>：このサイトは Vercel で配信しています。表示のために、配信事業者が IP アドレスやアクセス日時などを処理する場合があります。</li>
+    <li><b>文字（フォント）</b>：Google Fonts から文字のデータを読み込みます。そのとき、お使いの端末から Google に通信が発生します。</li>
+    <li><b>出典リンク</b>：クイズの出典などのリンクを開くと、各団体のサイトに移動します。</li>
+  </ul>
+
+  <h2>5. お問い合わせ</h2>
+  <div class="todo">
+    <p>お問い合わせ先は、公開時にここに掲載します。</p>
+    <p class="dim">（公開前レビューの残項目：公開する連絡先が決まっていないため、仮の連絡先は載せていません）</p>
+  </div>
+
+  <h2>6. 変更</h2>
+  <p>機能やデータの扱いを変えるときは、このページを更新してお知らせします。</p>
+</main>
+</body>
+</html>
