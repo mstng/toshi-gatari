@@ -85,7 +85,7 @@ window.TG_QUIZ = [
   // 2010年代
   { id: "2010-hayabusa-return", year: 2010, text: "小惑星イトカワを調べた探査機「はやぶさ」が地球に帰還したのは？",
     source: ["JAXA 宇宙科学研究所", "https://www.isas.jaxa.jp/j/enterp/missions/hayabusa/index.shtml"] },
-  { id: "2012-tokyo-skytree", year: 2012, text: "東京スカイツリータウンがグランドオープンしたのは？",
+  { id: "2012-tokyo-skytree", year: 2012, text: "東京スカイツリーが開業したのは？",
     source: ["東武タワースカイツリー 企業情報", "https://www.tokyo-skytree.jp/corporate/profile/"] },
   { id: "2013-fujisan-unesco", year: 2013, text: "富士山が信仰の対象と芸術の源泉として世界文化遺産に登録されたのは？",
     source: ["ユネスコ世界遺産センター", "https://whc.unesco.org/en/list/1418/"] },
