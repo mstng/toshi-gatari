@@ -102,7 +102,11 @@
 .sameAgeCategory h4{display:flex;align-items:center;gap:6px;margin:0 0 5px;font-size:.93rem}
 .sameAgeCategory .sameAgeForYear{display:block;color:var(--sub);font-size:.8rem}
 .sameAgeCategory .item{align-items:flex-start;overflow-wrap:anywhere;gap:3px}
-.sameAgeCategory .item .mark{flex:none}
+.sameAgeCategory .item .mark{flex:none;margin-right:0}
+/* 同い年比較の2列で横にはみ出さないようにする。
+   保存ボタンは年表のカードでは端に寄せるため margin-right:-9px だが、2列の中では列の外に 9px 出てしまう。
+   文字の側は flex の子の既定（min-width:auto）だと長い語の幅より縮まないので、0 にして列の幅で折り返させる */
+.sameAgeCategory .item>div{flex:1;min-width:0}
 
 /* iPhone版（アプリ）で、上端がステータスバーに重ならないようにする。
    viewport-fit=cover のため、端末が教えるステータスバーの高さぶんを空ける。Safari の縦画面では 0 なので Web版は変わらない */
