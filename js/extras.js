@@ -229,3 +229,99 @@ function quizRound(){
  $('retryRange').onclick=()=>{challenge=null;quizIntro()}
 }
 $('quiz').onclick=()=>challenge?quizRound():quizIntro()
+
+/* 2人が同じ年齢になる年を、年表の代表項目で比べる。 */
+const sameAgeChoices = [15, 20, 30];
+const sameAgeCategories = ['music', 'drama', 'price'];
+
+function sameAgeBirth(value) {
+  const text = String(value).normalize('NFKC').trim();
+  return /^\d{4}$/.test(text) ? Number(text) : null;
+}
+
+function sameAgePair(first, second, age) {
+  const births = [first, second].map(sameAgeBirth);
+  if (!sameAgeChoices.includes(age) || births.some(y => y === null || y < 1900 || y > 2026)) {
+    return { message: '生まれ年を西暦4桁で入力してください（1900〜2026年）。' };
+  }
+  const pair = births.map(y => y + age);
+  if (pair.some(y => !years[y])) {
+    return { message: pair.join('年と') + '年になります。両方が1950〜2026年に入る年齢を選んでください。' };
+  }
+  if (pair[0] === pair[1]) {
+    return { message: '同じ生まれ年です。別の生まれ年を入力すると、異なる時代を比べられます。' };
+  }
+  return { pair };
+}
+
+function sameAgeColumn(year, index) {
+  const [accent, wash, , dark] = palettes[paletteIndex(year)];
+  const person = index === 0 ? '一人目' : '二人目';
+  return `<div class="sameAgeYear" style="--compare-wash:${wash};--compare-ink:${dark};--compare-accent:${accent}">
+    <span>${person}</span>
+    <h3>${year}年</h3>
+    <span>${wareki(year)}</span>
+    <button data-go="${year}" aria-label="${year}年の年表を見る">年表を見る ${icon('next', 14)}</button>
+  </div>`;
+}
+
+function sameAgePanel() {
+  const first = sameAgeBirth(birth);
+  openPanel('同じ年齢の時代を比べる', `
+    <p class="note">2人が同じ年齢になる年の、音楽・テレビ・モノの値段を並べます。</p>
+    <form id="sameAgeForm">
+      <div class="sameAgeFields">
+        <label for="sameAgeFirst">一人目の生まれ年
+          <input class="field" id="sameAgeFirst" type="text" inputmode="numeric" maxlength="4" placeholder="例 1985" value="${first ?? ''}">
+        </label>
+        <label for="sameAgeSecond">二人目の生まれ年
+          <input class="field" id="sameAgeSecond" type="text" inputmode="numeric" maxlength="4" placeholder="例 1960">
+        </label>
+      </div>
+      <fieldset class="sameAgeOptions">
+        <legend>比べる年齢</legend>
+        ${sameAgeChoices.map(age => `<label><input type="radio" name="sameAge" value="${age}" ${age === 20 ? 'checked' : ''}><span>${age}歳</span></label>`).join('')}
+      </fieldset>
+      <button type="submit" class="primary">この年齢で比べる</button>
+      <p id="sameAgeMessage" class="note" role="status"></p>
+    </form>
+    <section id="sameAgeResult" hidden aria-labelledby="sameAgeResultTitle"></section>
+  `);
+
+  const form = $('sameAgeForm');
+  const result = $('sameAgeResult');
+  const message = $('sameAgeMessage');
+  const firstInput = $('sameAgeFirst');
+  const second = $('sameAgeSecond');
+  form.oninput = () => {
+    result.hidden = true;
+    message.textContent = '';
+  };
+  form.onsubmit = event => {
+    event.preventDefault();
+    const age = Number(form.elements.sameAge.value);
+    const comparison = sameAgePair(firstInput.value, second.value, age);
+    message.textContent = comparison.message || '';
+    result.hidden = !comparison.pair;
+    if (!comparison.pair) return;
+
+    const pair = comparison.pair;
+    result.innerHTML = `
+      <h3 id="sameAgeResultTitle" tabindex="-1">${age}歳になる年</h3>
+      <div class="sameAgeColumns">${pair.map(sameAgeColumn).join('')}</div>
+      ${sameAgeCategories.map(key => `
+        <section class="sameAgeCategory">
+          <h4>${head(key, Object.keys(cats).indexOf(key))}</h4>
+          <div class="sameAgeColumns">${pair.map(year => `
+            <div><span class="sameAgeForYear">${year}年</span>${row(year, key, years[year][key][0], 0)}</div>
+          `).join('')}</div>
+        </section>
+      `).join('')}
+      <p class="note">各分野の代表項目です。値段は当時の目安で、年によって載っている品目が異なります。</p>
+    `;
+    $('sameAgeResultTitle').focus();
+  };
+}
+
+$('sameAge').insertAdjacentHTML('afterbegin', icon('filter'));
+$('sameAge').onclick = sameAgePanel;

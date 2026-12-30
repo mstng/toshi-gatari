@@ -76,3 +76,30 @@
 #quickInfo .drop{margin-top:6px;color:var(--ink)}
 #inner #allInfo p{margin:0 3px 11px;font-size:.93rem}
 @media(max-width:360px){.courses button{font-size:.83rem;gap:3px}.courses button span{font-size:.75rem;padding:2px 4px}}
+
+@media(max-width:680px){
+  #extras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #extras button{min-height:48px;font-size:.87rem;padding:6px}
+  #extras svg{width:20px;height:20px}
+}
+.sameAgeFields,.sameAgeColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sameAgeFields label{font-size:.9rem;min-width:0}
+#sameAgeForm .field{min-width:0;width:100%;margin:6px 0 12px}
+.sameAgeOptions{display:flex;gap:8px;border:0;padding:0;margin:0}
+.sameAgeOptions legend{font-size:.9rem;margin-bottom:7px}
+.sameAgeOptions label{position:relative;flex:1;min-width:0}
+.sameAgeOptions span{display:grid;place-items:center;min-height:44px;background:#f3f5fa;border-radius:11px;cursor:pointer}
+.sameAgeOptions input{position:absolute;opacity:0}
+.sameAgeOptions input:checked+span{background:var(--wash);color:var(--dark);box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
+.sameAgeOptions input:focus-visible+span{outline:2px solid var(--dark);outline-offset:2px}
+#sameAgeMessage:empty{display:none}
+#sameAgeResultTitle{margin:12px 0;font-size:1.18rem}
+.sameAgeYear{background:var(--compare-wash);color:var(--compare-ink);border-radius:14px;padding:10px;text-align:center}
+.sameAgeYear h3{margin:2px 0;font-size:clamp(1.18rem,4.7vw,1.65rem)}
+.sameAgeYear span{display:block;font-size:.8rem}
+.sameAgeYear button{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:5px;color:var(--compare-ink);font-size:.88rem;border-top:1px solid var(--compare-accent)}
+.sameAgeCategory{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:14px}
+.sameAgeCategory h4{display:flex;align-items:center;gap:6px;margin:0 0 5px;font-size:.93rem}
+.sameAgeCategory .sameAgeForYear{display:block;color:var(--sub);font-size:.8rem}
+.sameAgeCategory .item{align-items:flex-start;overflow-wrap:anywhere;gap:3px}
+.sameAgeCategory .item .mark{flex:none}
