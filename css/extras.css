@@ -103,3 +103,8 @@
 .sameAgeCategory .sameAgeForYear{display:block;color:var(--sub);font-size:.8rem}
 .sameAgeCategory .item{align-items:flex-start;overflow-wrap:anywhere;gap:3px}
 .sameAgeCategory .item .mark{flex:none}
+
+/* iPhone版（アプリ）で、上端がステータスバーに重ならないようにする。
+   viewport-fit=cover のため、端末が教えるステータスバーの高さぶんを空ける。Safari の縦画面では 0 なので Web版は変わらない */
+header{padding-top:env(safe-area-inset-top)}
+#versus:not(:empty){top:env(safe-area-inset-top)}

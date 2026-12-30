@@ -113,7 +113,8 @@ toshi-gatari/
 ## テスト
 
 ```bash
-node --test tests/core.test.js
+node --test tests/core.test.js   # Web版の計算・データ
+npm test                         # 上に加えて、iPhone版の同梱（www/）と配信設定の検査
 ```
 
 学年の計算（早生まれの境目）、問題データの検査、全年代コースを1万回組んで「8年代そろう・
@@ -161,6 +162,20 @@ python3 -m http.server 8080
 `file://` で直接開いても動作する。
 
 画面の確認はスマホ幅（390px）で行う。v4 の画面はスマホ操作（目盛りのドラッグ・左右スワイプ・下から出るシート）を前提にしている。
+
+## iPhone版（Capacitor）
+
+Web版と同じ画面・年表・クイズを、Capacitor でアプリに同梱している。通信なしで起動する。
+
+- `npm run ios:copy` … 画面のファイル（`index.html` `privacy.html` `css/` `js/` `data/`）を `www/` に写す
+- `npm run ios:sync` … 写したうえで `ios/` に反映する。**画面やデータを変えたら毎回これを実行する**
+- `npm run ios:open` … Xcode で `ios/App/App.xcodeproj` を開く
+
+iOS の依存は Swift Package Manager で入れる（CocoaPods は不要）。識別子は `com.mstng.toshigatari`。
+Xcode の Signing & Capabilities で自分の開発チームを選んでから実機に入れる（チームはリポジトリに入れていない）。
+
+Web版の配信には影響しない。`.vercelignore` で `package.json`・`ios/` などを外し、
+Vercel にはこれまでどおり直下の静的ファイルだけを配らせている。
 
 ## 今後やれること
 

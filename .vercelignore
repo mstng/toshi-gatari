@@ -1,0 +1,10 @@
+# iPhone版（Capacitor）用のファイルは Web版の配信に含めない。
+# package.json を外すのは、Vercel に npm のプロジェクトと判定させず、
+# これまでどおり「直下の静的ファイルをそのまま配る」設定を保つため。
+ios/
+node_modules/
+www/
+scripts/
+package.json
+package-lock.json
+capacitor.config.json
