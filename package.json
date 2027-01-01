@@ -3,7 +3,7 @@
   "private": true,
   "description": "トシガタリ。Web版は静的サイトのまま配信し、iPhone版は Capacitor で同じ画面を同梱する",
   "scripts": {
-    "test": "node --test tests/core.test.js tests/app-bundle.test.mjs",
+    "test": "node --test tests/core.test.js tests/app-bundle.test.mjs tests/privacy.test.mjs",
     "ios:copy": "node scripts/copy-web.mjs",
     "ios:sync": "npm run ios:copy && cap sync ios",
     "ios:open": "cap open ios"
